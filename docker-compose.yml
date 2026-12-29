@@ -14,11 +14,12 @@ services:
       # Seeds tables and the default admin/admin123 user on first startup
       - ./database/billing_system.sql:/docker-entrypoint-initdb.d/billing_system.sql:ro
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-p$${MYSQL_ROOT_PASSWORD}", "--silent"]
+      # Use TCP (127.0.0.1) instead of socket so we only pass once MySQL is listening on port 3306
+      test: ["CMD-SHELL", 'mysqladmin ping -h 127.0.0.1 -P 3306 -uroot -p"$${MYSQL_ROOT_PASSWORD}" --silent && mysql -h 127.0.0.1 -P 3306 -uroot -p"$${MYSQL_ROOT_PASSWORD}" "$${MYSQL_DATABASE}" -e "SELECT 1" >/dev/null 2>&1']
       interval: 10s
       timeout: 5s
-      retries: 10
-      start_period: 30s
+      retries: 12
+      start_period: 40s
 
   app:
     build: .
@@ -31,8 +32,9 @@ services:
       SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/billing_system?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
       SPRING_DATASOURCE_USERNAME: root
       SPRING_DATASOURCE_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root}
-      # Server timezone inside the container (optional)
-      TZ: Asia/Kathmandu
+      # Retry initial DB connection for up to 60s instead of failing immediately, and set MySQL 8 dialect explicitly
+      JAVA_TOOL_OPTIONS: "-Dspring.datasource.hikari.initialization-fail-timeout=60000 -Dspring.jpa.properties.hibernate.dialect=org.hibernate.dialect.MySQLDialect"
+      TZ: ${TZ:-UTC}
     ports:
       - "8080:8080"
 
