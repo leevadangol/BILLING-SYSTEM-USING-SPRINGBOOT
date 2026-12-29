@@ -2,13 +2,17 @@
 FROM maven:3.9-eclipse-temurin-17 AS build
 WORKDIR /app
 
-# Cache Maven dependencies first (only re-downloads when pom.xml changes)
-COPY pom.xml .
-RUN mvn -B -q dependency:go-offline
+# Use Google's Maven Central mirror to avoid Maven Central HTTP 429 rate limits
+COPY .mvn/settings.xml /root/.m2/settings.xml
 
-# Build the application (tests skipped for faster image builds)
+# Copy project and build (with retry/backoff in case any download fails transiently)
+COPY pom.xml .
 COPY src ./src
-RUN mvn -B clean package -DskipTests
+RUN for i in 1 2 3; do \
+      mvn -B -U clean package -DskipTests && break; \
+      echo "Maven build attempt $i failed; retrying in 15s..."; \
+      sleep 15; \
+    done && test -f target/billing-system-1.0.0.jar
 
 # ---------- Stage 2: Run with a lightweight JRE ----------
 FROM eclipse-temurin:17-jre
