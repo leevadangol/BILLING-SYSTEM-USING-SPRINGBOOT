@@ -6,9 +6,16 @@ A Billing System developed using Spring Boot to manage billing operations, gener
 
 Requires **Docker Desktop** installed and running. No local Java or Maven needed.
 
+If you already have the project locally (e.g. your machine):
+```powershell
+cd C:\xampp\htdocs\BillingSystem-SpringBoot
+docker compose up --build -d
+```
+
+Or clone from GitHub first:
 ```powershell
 git clone https://github.com/leevadangol/BILLING-SYSTEM-USING-SPRINGBOOT.git
-cd C:\xampp\htdocs\BillingSystem-SpringBoot
+cd BILLING-SYSTEM-USING-SPRINGBOOT
 docker compose up --build -d
 ```
 
