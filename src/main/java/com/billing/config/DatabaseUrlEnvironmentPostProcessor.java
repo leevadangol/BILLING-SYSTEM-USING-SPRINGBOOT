@@ -11,7 +11,6 @@ import org.springframework.web.util.UriUtils;
 
 import java.net.URI;
 import java.nio.charset.StandardCharsets;
-import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
@@ -24,10 +23,8 @@ public class DatabaseUrlEnvironmentPostProcessor implements EnvironmentPostProce
 
     @Override
     public void postProcessEnvironment(ConfigurableEnvironment environment, SpringApplication application) {
-        // Respect explicit H2 profile or explicit SPRING_DATASOURCE_URL env override
-        if (Arrays.asList(environment.getActiveProfiles()).contains("h2")) {
-            return;
-        }
+        // Respect explicit SPRING_DATASOURCE_URL env override (e.g. MySQL in docker-compose).
+        // Otherwise a PostgreSQL DATABASE_URL takes priority even over the h2 profile.
         Object explicitSpringUrl = environment.getSystemEnvironment().get("SPRING_DATASOURCE_URL");
         if (explicitSpringUrl != null && StringUtils.hasText(explicitSpringUrl.toString())) {
             return;
