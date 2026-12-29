@@ -45,6 +45,42 @@ mvn spring-boot:run
 
 `http://localhost:8080`
 
+## Run with Docker
+
+### Option 1: App + MySQL together (recommended, one command)
+
+Requires Docker Desktop installed and running:
+
+```bash
+docker compose up --build -d
+```
+
+- App: `http://localhost:8080`
+- MySQL runs in its own container (exposed on host port `3307` so it won't clash with XAMPP MySQL on `3306`).
+- On first startup MySQL automatically runs `database/billing_system.sql` (creates `admin` / `admin123`), and the app also creates `leeva` / `1234567`.
+- To stop: `docker compose down` (add `-v` to also delete database data).
+
+### Option 2: Dockerfile only (standalone container)
+
+Using the built-in H2 in-memory database (no MySQL needed):
+
+```bash
+docker build -t billing-system .
+docker run -d -p 8080:8080 -e SPRING_PROFILES_ACTIVE=h2 --name billing-app billing-system
+```
+
+Using your existing XAMPP MySQL on Windows (XAMPP MySQL must allow root connections):
+
+```bash
+docker run -d -p 8080:8080 --name billing-app \
+  -e SPRING_DATASOURCE_URL="jdbc:mysql://host.docker.internal:3306/billing_system?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC" \
+  -e SPRING_DATASOURCE_USERNAME=root \
+  -e SPRING_DATASOURCE_PASSWORD= \
+  billing-system
+```
+
+(If XAMPP MySQL has a root password, pass it via `-e SPRING_DATASOURCE_PASSWORD=yourpassword`.)
+
 ## Project Pages
 
 | URL | Purpose |
