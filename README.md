@@ -2,6 +2,23 @@
 
 A Billing System developed using Spring Boot to manage billing operations, generate invoices, and maintain customer and transaction records efficiently.
 
+## Quick Start (Run with Docker)
+
+Requires **Docker Desktop** installed and running. No local Java or Maven needed.
+
+```powershell
+git clone https://github.com/leevadangol/BILLING-SYSTEM-USING-SPRINGBOOT.git
+cd C:\xampp\htdocs\BillingSystem-SpringBoot
+docker compose up --build -d
+```
+
+Open **http://localhost:8080** in your browser.
+
+To stop the app and database:
+```powershell
+docker compose down
+```
+
 ## Features
 - Login / Logout using Spring Security
 - Home Dashboard
@@ -51,7 +68,8 @@ mvn spring-boot:run
 
 Requires Docker Desktop installed and running:
 
-```bash
+```powershell
+cd C:\xampp\htdocs\BillingSystem-SpringBoot
 docker compose up --build -d
 ```
 
