@@ -89,8 +89,9 @@ public class DatabaseUrlEnvironmentPostProcessor implements EnvironmentPostProce
             props.put("spring.jpa.properties.hibernate.dialect", "org.hibernate.dialect.PostgreSQLDialect");
 
             environment.getPropertySources().addFirst(new MapPropertySource("databaseUrlConfig", props));
+            System.out.println("[DatabaseUrlEnvironmentPostProcessor] Configured PostgreSQL datasource from DATABASE_URL -> " + jdbcUrl);
         } catch (Exception ex) {
-            // Fall back to standard Spring datasource configuration if DATABASE_URL is not a valid URI
+            System.err.println("[DatabaseUrlEnvironmentPostProcessor] Failed to parse DATABASE_URL: " + ex.getMessage());
         }
     }
 
